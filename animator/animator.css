@@ -1,0 +1,406 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* ── Additions for the animation canvas, shout-to-replay, and error alarm ───
+   Paste these at the end of animator.css. */
+
+.canvas-area {
+  position: relative;
+}
+
+/* Controls across the top middle of the canvas area. */
+.anim-controls {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 5;
+}
+
+.mic-btn.on {
+  background: #16a34a;
+  color: #fff;
+}
+
+.mic-meter {
+  position: relative;
+  width: 140px;
+  height: 10px;
+  background: #1f2937;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.mic-meter-fill {
+  height: 100%;
+  width: 0;
+  background: #22c55e;
+  transition: width 0.05s linear;
+}
+
+.mic-meter-fill[data-loud="true"] {
+  background: #ef4444;
+}
+
+/* Where the shout threshold sits on the meter. */
+.mic-meter-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #fbbf24;
+}
+
+.mic-message {
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+/* ── Error alarm ─────────────────────────────────────────────────────────── */
+
+/* 1. The giant bouncing "!" (created by app_ffi.mjs over the canvas area). */
+.error-blast {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: system-ui, sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  color: #ff3b30;
+  text-shadow: 0 0 40px rgba(255, 59, 48, 0.7), 0 8px 0 #7f1d1d;
+  animation:
+    blast-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    blast-bounce 0.6s ease-in-out 0.45s 4 alternate,
+    blast-out 0.4s ease-in 2.8s forwards;
+}
+
+@keyframes blast-in {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes blast-bounce {
+  from { transform: scale(1) translateY(0); }
+  to { transform: scale(1) translateY(-4%); }
+}
+
+@keyframes blast-out {
+  to { opacity: 0; }
+}
+
+/* 4. The canvas border pulses red while the error is showing. */
+.canvas.error-pulse {
+  animation: error-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes error-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.35); }
+  50% { box-shadow: 0 0 28px 6px rgba(255, 59, 48, 0.85); }
+}
+
+/* 5. The spinning siren in the top-right corner. */
+.siren {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  z-index: 5;
+  font-size: 2.5rem;
+  animation: siren-spin 1s linear infinite;
+}
+
+@keyframes siren-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 6. The banner with the error message and its line number. */
+.error-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  padding: 12px 16px;
+  border: 2px solid #ff3b30;
+  border-radius: 10px;
+  background: rgba(127, 29, 29, 0.92);
+  color: #fff;
+  font-family: ui-monospace, monospace;
+  white-space: pre-wrap;
+  animation: banner-in 0.3s ease-out;
+}
+
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* 7. The failing line in the editor and its line number. */
+.cm-line.error-line {
+  background: rgba(255, 59, 48, 0.25);
+  box-shadow: inset 3px 0 0 #ff3b30;
+}
+
+.cm-gutterElement.error-line {
+  color: #fff;
+  background: #ff3b30;
+  border-radius: 3px;
+}
+
+/* Calmer versions for people who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .error-blast {
+    animation: blast-out 0.4s ease-in 2.8s forwards;
+  }
+  .siren,
+  .canvas.error-pulse {
+    animation: none;
+  }
+  .canvas.error-pulse {
+    box-shadow: 0 0 0 3px #ff3b30;
+  }
+}
+
+/* Playback controls and sliders along the bottom of the canvas area. */
+.playback-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  background: rgba(26, 26, 46, 0.85);
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  z-index: 5;
+}
+
+.slider-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.slider-label input[type="range"] {
+  width: 120px;
+  accent-color: #7dd3fc;
+}
+
+.slider-value {
+  min-width: 3.5em;
+  text-align: right;
+}
+
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Keep the error banner above the playback bar. */
+.error-banner {
+  bottom: 72px;
+}
+
+.drawing-select {
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  max-width: 220px;
+  cursor: pointer;
+}
